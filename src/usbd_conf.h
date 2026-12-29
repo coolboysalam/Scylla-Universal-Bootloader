@@ -12,6 +12,10 @@
 #define USBD_LPM_ENABLED 0U
 #define USBD_SUPPORT_USER_STRING_DESC 0U
 #define USBD_CLASS_USER_STRING_DESC 0U
+void *scylla_usb_alloc(size_t n);
+void scylla_usb_free(void *p);
+#define USBD_malloc scylla_usb_alloc
+#define USBD_free scylla_usb_free
 #define USBD_memset memset
 #define USBD_memcpy memcpy
 #endif
