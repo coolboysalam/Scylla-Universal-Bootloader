@@ -56,3 +56,21 @@ void scylla_sd_close(void){
     if(ready)HAL_SD_DeInit(&card);
     ready=false;sectors=0;
 }
+
+#ifdef SCYLLA_SD_STAGING
+/* Writes are exclusively for a dedicated recovery SD card, not internal flash. */
+bool scylla_sd_sync(void){
+    if(!ready || __get_PRIMASK() || __get_IPSR())return false;
+    uint32_t start=HAL_GetTick();
+    while(HAL_SD_GetCardState(&card)!=HAL_SD_CARD_TRANSFER){
+        if(HAL_GetTick()-start>=5000u){scylla_sd_close();return false;}
+    }
+    return true;
+}
+bool scylla_sd_write(uint32_t lba,const uint8_t in[512]){
+    if(!ready || !in || lba>=sectors || __get_PRIMASK() || __get_IPSR())return false;
+    uint32_t block[128];memcpy(block,in,512);
+    if(HAL_SD_WriteBlocks(&card,(uint8_t *)block,lba,1,5000u)!=HAL_OK){scylla_sd_close();return false;}
+    return scylla_sd_sync();
+}
+#endif
