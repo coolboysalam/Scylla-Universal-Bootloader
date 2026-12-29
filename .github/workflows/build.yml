@@ -1,0 +1,29 @@
+name: Experimental build checks
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM GCC
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
+      - name: Fetch dependencies
+        run: |
+          git clone --depth 1 https://github.com/STMicroelectronics/STM32CubeH7.git vendor/STM32CubeH7
+          git -C vendor/STM32CubeH7 submodule update --init --depth 1 Drivers/CMSIS/Device/ST/STM32H7xx Drivers/STM32H7xx_HAL_Driver
+          git clone --depth 1 https://github.com/STMicroelectronics/stm32-mw-usb-device.git vendor/USB_Device
+          git -C vendor/STM32CubeH7 rev-parse HEAD
+          git -C vendor/USB_Device rev-parse HEAD
+      - name: Compile memory contract (not firmware)
+        run: |
+          mkdir -p build
+          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/memory_contract.c -o build/memory_contract.o
+          arm-none-eabi-size build/memory_contract.o
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-compile-check-NOT-FIRMWARE
+          path: build/memory_contract.o
