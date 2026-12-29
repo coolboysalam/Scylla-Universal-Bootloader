@@ -7,6 +7,12 @@
 bool scylla_usb_board_prepare(void)
 {
     NVIC_DisableIRQ(OTG_HS_IRQn);
+    /* H723VG LQFP100: USB supply tied internally to VDD.
+     * Do not enable internal 5 V USB regulator. AN5419.
+     * Bench only: verify 3.3 V rail and USB bus-powered topology. */
+    PWR->CR3 &= ~PWR_CR3_USBREGEN;
+    PWR->CR3 |= PWR_CR3_USB33DEN;
+    (void)PWR->CR3;
     if (!scylla_prepare_usb_clock(1000000u)) return false;
     RCC->AHB4ENR |= RCC_AHB4ENR_GPIOAEN;
     RCC->AHB1ENR |= RCC_AHB1ENR_USB1OTGHSEN;
