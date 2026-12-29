@@ -32,6 +32,8 @@ jobs:
           ./build/test_wire_frame
           cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_manager.c src/wire_frame.c src/bridge_mode.c tests/test_bridge_mode.c -o build/test_bridge_mode
           ./build/test_bridge_mode
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_policy.c tests/test_boot_policy.c -o build/test_boot_policy
+          ./build/test_boot_policy
       - name: Test Windows-compatible package utility
         run: |
           python3 -m unittest discover -s tests -p test_package.py -v
