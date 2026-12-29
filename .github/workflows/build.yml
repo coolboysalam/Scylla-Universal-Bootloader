@@ -67,6 +67,8 @@ jobs:
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -Os -ffreestanding -fno-unwind-tables -fno-asynchronous-unwind-tables -nostdlib -Wl,--build-id=none,-Map=build/startup-prototype.map -T linker/scylla_boot.ld src/startup.S src/boot_entry.c -o build/startup-prototype.elf
           arm-none-eabi-size build/startup-prototype.elf
           arm-none-eabi-readelf -h -l build/startup-prototype.elf
+      - name: Link integrated USB and HAL prototype
+        run: bash scripts/build-integration.sh
       - uses: actions/upload-artifact@v4
         with:
           name: experimental-compile-check-NOT-FIRMWARE
@@ -74,3 +76,5 @@ jobs:
             build/*.o
             build/startup-prototype.elf
             build/startup-prototype.map
+            build/usb-integration-NOT-FOR-FLASH.elf
+            build/usb-integration-NOT-FOR-FLASH.map
