@@ -1,5 +1,6 @@
 #include "stm32h7xx_hal.h"
 #include "board_io.h"
+#include "boot_policy.h"
 #include "usb_cdc_adapter.h"
 extern bool scylla_usb_board_prepare(void);
 extern bool scylla_usb_device_start(void);
@@ -8,7 +9,8 @@ extern bool scylla_usb_device_start(void);
  * and safe output initialization are validated. */
 volatile uint32_t scylla_integration_state;
 void scylla_boot_entry(void) {
-    scylla_integration_state=0x53435949u;
+    const scylla_boot_conditions unvalidated={0};
+    scylla_integration_state=(uint32_t)scylla_boot_decide(&unvalidated);
     for (;;) __WFI();
 }
 /* Retained by linker for validating the complete USB call graph.
