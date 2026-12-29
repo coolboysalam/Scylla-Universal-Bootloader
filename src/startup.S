@@ -5,7 +5,9 @@
 .align 10
 .word _estack
 .word Reset_Handler
-.rept 13
+.word Default_Handler
+.word HardFault_Handler
+.rept 11
 .word Default_Handler
 .endr
 .word SysTick_Handler
@@ -16,6 +18,8 @@
 .rept 72
 .word Default_Handler
 .endr
+.weak HardFault_Handler
+.thumb_set HardFault_Handler, Default_Handler
 .weak SysTick_Handler
 .thumb_set SysTick_Handler, Default_Handler
 .weak OTG_HS_IRQHandler
