@@ -94,6 +94,8 @@ jobs:
           arm-none-eabi-readelf -h -l build/startup-prototype.elf
       - name: Link integrated USB and HAL prototype
         run: bash scripts/build-integration.sh
+      - name: Validate independent bench build (inert CI image, never publish)
+        run: SCYLLA_CI_ONLY=YES bash scripts/build-bench.sh
       - uses: actions/upload-artifact@v4
         with:
           name: experimental-compile-check-NOT-FIRMWARE
