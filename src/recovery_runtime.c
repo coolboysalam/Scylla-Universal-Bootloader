@@ -15,16 +15,16 @@ extern bool scylla_try_launch_committed(bool,bool);
  * Do not substitute a software flag for physical actuator isolation. */
 
 bool scylla_recovery_start(const scylla_recovery_policy *p,const uint8_t record[32]){
-    if(!p || !p->bench_power_isolated || !p->clean_reset_confirmed)return false;
+    if(!p || !p->electrical_checks_passed || !p->clean_reset_confirmed)return false;
     #ifdef SCYLLA_GUARDED_BOOT
     (void)record;
-    if(!p->recovery_requested)scylla_try_launch_committed(false,true);
+    if(!p->recovery_requested && p->application_authorized)scylla_try_launch_committed(false,true);
     #else
     scylla_image_manifest m;
-    if(!p->recovery_requested && record && scylla_record_decode(&m,record))
+    if(!p->recovery_requested && p->application_authorized && record && scylla_record_decode(&m,record))
         scylla_try_launch(&m,false,true);
     #endif
-    if(!p->usb_identity_authorized)return false;
+    if(!p->bench_power_isolated || !p->usb_identity_authorized)return false;
     SCB->VTOR=0x08000000u;
     __DSB();__ISB();
     SystemCoreClockUpdate();
