@@ -5,12 +5,21 @@
 .align 10
 .word _estack
 .word Reset_Handler
-.rept 14
+.rept 13
 .word Default_Handler
 .endr
-.rept 150
+.word SysTick_Handler
+.rept 77
 .word Default_Handler
 .endr
+.word OTG_HS_IRQHandler
+.rept 72
+.word Default_Handler
+.endr
+.weak SysTick_Handler
+.thumb_set SysTick_Handler, Default_Handler
+.weak OTG_HS_IRQHandler
+.thumb_set OTG_HS_IRQHandler, Default_Handler
 .section .text.Reset_Handler,"ax",%progbits
 .global Reset_Handler
 .thumb_func
