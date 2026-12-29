@@ -1,6 +1,7 @@
 #include "usb_cdc_adapter.h"
 #include "wire_frame.h"
 #include "bridge_mode.h"
+#include "transfer_check.h"
 #include "cdc_transport.h"
 #include "board_io.h"
 #include "stm32h723xx.h"
@@ -10,6 +11,22 @@
  * by a validated local recovery policy before USB enumeration. */
 static USBD_HandleTypeDef *dev;
 static scylla_bridge_mode link;
+static scylla_transfer_check check;
+static size_t dispatch_frame(const uint8_t *f,size_t n,uint8_t *out,size_t cap){
+    uint8_t cmd;uint16_t seq;const uint8_t *p;size_t len;
+    if(!scylla_wire_decode(f,n,&cmd,&seq,&p,&len))return 0;
+    if(cmd>=SCYLLA_STATUS && cmd<=SCYLLA_ABORT){
+        uint8_t status=(uint8_t)scylla_transfer_check_command(&check,(enum scylla_command)cmd,p,len);
+        uint8_t response[6]={status,(uint8_t)check.session.phase,0,0,0,0};
+        for(unsigned i=0;i<4;i++)response[i+2]=(uint8_t)(check.session.received>>(i*8));
+        return scylla_wire_encode(out,cap,cmd|0x80,seq,response,sizeof response);
+    }
+    if(cmd==SCYLLA_ESP_BRIDGE && check.session.phase!=SCYLLA_IDLE){
+        uint8_t status=SCYLLA_BAD_STATE;
+        return scylla_wire_encode(out,cap,cmd|0x80,seq,&status,1);
+    }
+    return scylla_mode_request(&link,f,n,out,cap);
+}
 static scylla_cdc_transport bridge;
 static bool bench_authorized, uart_started;
 void scylla_cdc_authorize_bridge(bool authorized){
@@ -29,6 +46,7 @@ static uint8_t line[7]={0x00,0xc2,0x01,0x00,0,0,8};
 
 static int8_t cdc_init(void){
     scylla_mode_reset(&link,bench_authorized);
+    scylla_transfer_reset(&check);
     memset(&bridge,0,sizeof bridge);
     used=expected=reply_len=packet_len=0;
     paused=tx_busy=fault=false;
@@ -37,6 +55,7 @@ static int8_t cdc_init(void){
 }
 static int8_t cdc_deinit(void){
     active=false;
+    scylla_transfer_reset(&check);
     if(uart_started){scylla_uart2_close();uart_started=false;}
     scylla_mode_reset(&link,false);bench_authorized=false;
     return USBD_OK;
@@ -99,7 +118,7 @@ void scylla_cdc_service(void){
                 expected=len+12;
             }
             if(expected && used==expected){
-                reply_len=scylla_mode_request(&link,request,used,reply,sizeof reply);
+                reply_len=dispatch_frame(request,used,reply,sizeof reply);
                 used=expected=0;
                 /* Stop-and-wait: host must wait for reply before next frame. */
                 if(reply_len && i+1!=packet_len){fault=true;break;}
