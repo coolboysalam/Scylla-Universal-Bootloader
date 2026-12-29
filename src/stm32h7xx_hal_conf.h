@@ -7,6 +7,8 @@
 #define HAL_PWR_MODULE_ENABLED
 #define HAL_FLASH_MODULE_ENABLED
 #define HAL_PCD_MODULE_ENABLED
+#define HAL_SD_MODULE_ENABLED
+#define USE_HAL_SD_REGISTER_CALLBACKS 0U
 #define USE_HAL_PCD_REGISTER_CALLBACKS 0U
 #define HSE_VALUE 25000000U
 #define HSE_STARTUP_TIMEOUT 100U
@@ -28,5 +30,6 @@
 #include "stm32h7xx_hal_flash.h"
 #include "stm32h7xx_hal_pcd.h"
 #include "stm32h7xx_hal_pcd_ex.h"
+#include "stm32h7xx_hal_sd.h"
 #define assert_param(expr) ((void)0U)
 #endif
