@@ -18,6 +18,8 @@ jobs:
           ./build/test_esp_bridge
           cc -std=c11 -Wall -Wextra -Werror -Isrc src/esp_bridge.c src/cdc_transport.c tests/test_cdc_transport.c -o build/test_cdc_transport
           ./build/test_cdc_transport
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_manager.c src/image_manifest.c tests/test_image_manifest.c -o build/test_image_manifest
+          ./build/test_image_manifest
       - name: Install ARM GCC
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
       - name: Fetch dependencies
