@@ -29,7 +29,15 @@ jobs:
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/memory_contract.c -o build/memory_contract.o
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/boot_manager.c -o build/boot_manager.o
           arm-none-eabi-size build/memory_contract.o build/boot_manager.o
+      - name: Link startup prototype (not flashable release)
+        run: |
+          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -Os -ffreestanding -fno-unwind-tables -fno-asynchronous-unwind-tables -nostdlib -Wl,--build-id=none,-Map=build/startup-prototype.map -T linker/scylla_boot.ld src/startup.S src/boot_entry.c -o build/startup-prototype.elf
+          arm-none-eabi-size build/startup-prototype.elf
+          arm-none-eabi-readelf -h -l build/startup-prototype.elf
       - uses: actions/upload-artifact@v4
         with:
           name: experimental-compile-check-NOT-FIRMWARE
-          path: build/*.o
+          path: |
+            build/*.o
+            build/startup-prototype.elf
+            build/startup-prototype.map
