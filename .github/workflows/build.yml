@@ -28,10 +28,13 @@ jobs:
           ./build/test_update_protocol
           cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_manager.c src/image_manifest.c src/manifest_record.c src/stream_update.c tests/test_stream_update.c -o build/test_stream_update
           ./build/test_stream_update
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_manager.c src/wire_frame.c tests/test_wire_frame.c -o build/test_wire_frame
+          ./build/test_wire_frame
       - name: Test Windows-compatible package utility
         run: |
           python3 -m unittest discover -s tests -p test_package.py -v
           python3 -m unittest discover -s tests -p test_release.py -v
+          python3 -m unittest discover -s tests -p test_serial_frame.py -v
       - name: Install ARM GCC
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
       - name: Fetch dependencies
