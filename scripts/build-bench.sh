@@ -21,5 +21,6 @@ arm-none-eabi-gcc "${flags[@]}" -nostartfiles --specs=nano.specs --specs=nosys.s
 arm-none-eabi-objcopy -O binary "$out.elf" "$out.bin"
 arm-none-eabi-objcopy -O ihex "$out.elf" "$out.hex"
 [[ $(wc -c < "$out.bin") -le 131072 ]]
+python3 tools/validate_bench.py "$out"
 arm-none-eabi-size "$out.elf"
 (cd build/bench && sha256sum Scylla-Bootloader-Bench.{bin,hex,elf,map} > SHA256SUMS.txt)
