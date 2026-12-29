@@ -2,6 +2,13 @@
 #include "wire_frame.h"
 #include "bridge_mode.h"
 #include "transfer_check.h"
+#ifdef SCYLLA_SD_STAGING
+#include "stage_protocol.h"
+#include "sd_stage.h"
+static scylla_stage_protocol staging;
+static volatile uint32_t usb_epoch;
+static volatile bool stage_reset_pending;
+#endif
 #include "cdc_transport.h"
 #include "board_io.h"
 #include "stm32h723xx.h"
@@ -16,12 +23,22 @@ static size_t dispatch_frame(const uint8_t *f,size_t n,uint8_t *out,size_t cap){
     uint8_t cmd;uint16_t seq;const uint8_t *p;size_t len;
     if(!scylla_wire_decode(f,n,&cmd,&seq,&p,&len))return 0;
     if(cmd>=SCYLLA_STATUS && cmd<=SCYLLA_ABORT){
+#ifdef SCYLLA_SD_STAGING
+        uint8_t status=(uint8_t)scylla_stage_command(&staging,scylla_sd_stage_media(),(enum scylla_command)cmd,p,len);
+        uint8_t response[6]={status,(uint8_t)staging.phase,0,0,0,0};
+        for(unsigned i=0;i<4;i++)response[i+2]=(uint8_t)(staging.store.received>>(i*8));
+#else
         uint8_t status=(uint8_t)scylla_transfer_check_command(&check,(enum scylla_command)cmd,p,len);
         uint8_t response[6]={status,(uint8_t)check.session.phase,0,0,0,0};
         for(unsigned i=0;i<4;i++)response[i+2]=(uint8_t)(check.session.received>>(i*8));
+#endif
         return scylla_wire_encode(out,cap,cmd|0x80,seq,response,sizeof response);
     }
+#ifdef SCYLLA_SD_STAGING
+    if(cmd==SCYLLA_ESP_BRIDGE && staging.phase!=SCYLLA_IDLE){
+#else
     if(cmd==SCYLLA_ESP_BRIDGE && check.session.phase!=SCYLLA_IDLE){
+#endif
         uint8_t status=SCYLLA_BAD_STATE;
         return scylla_wire_encode(out,cap,cmd|0x80,seq,&status,1);
     }
@@ -45,6 +62,9 @@ static volatile bool active,paused,tx_busy,fault;
 static uint8_t line[7]={0x00,0xc2,0x01,0x00,0,0,8};
 
 static int8_t cdc_init(void){
+#ifdef SCYLLA_SD_STAGING
+    usb_epoch++;stage_reset_pending=true;
+#endif
     scylla_mode_reset(&link,bench_authorized);
     scylla_transfer_reset(&check);
     memset(&bridge,0,sizeof bridge);
@@ -54,6 +74,9 @@ static int8_t cdc_init(void){
     return active?USBD_OK:USBD_FAIL;
 }
 static int8_t cdc_deinit(void){
+#ifdef SCYLLA_SD_STAGING
+    usb_epoch++;stage_reset_pending=true;
+#endif
     active=false;
     scylla_transfer_reset(&check);
     if(uart_started){scylla_uart2_close();uart_started=false;}
@@ -87,7 +110,16 @@ bool scylla_cdc_attach(USBD_HandleTypeDef *device){
     dev=device;return USBD_CDC_RegisterInterface(dev,&iface)==USBD_OK;
 }
 void scylla_cdc_service(void){
-    uint32_t mask=__get_PRIMASK();__disable_irq();
+    uint32_t mask=__get_PRIMASK();
+    if(mask || __get_IPSR())return;
+    __disable_irq();
+#ifdef SCYLLA_SD_STAGING
+    if(stage_reset_pending){
+        stage_reset_pending=false;
+        __enable_irq();scylla_stage_protocol_reset(&staging);__disable_irq();
+        if(stage_reset_pending)goto done;
+    }
+#endif
     if(!active || fault || !dev || dev->dev_state!=USBD_STATE_CONFIGURED)goto done;
     if(link.mode==SCYLLA_BRIDGE_PENDING && !tx_busy && !reply_len){
         uart_started=scylla_uart2_init(115200,10000);
@@ -118,7 +150,21 @@ void scylla_cdc_service(void){
                 expected=len+12;
             }
             if(expected && used==expected){
+#ifdef SCYLLA_SD_STAGING
+                /* SD polling requires SysTick. No filesystem operation in ISR.
+                   USB reset callbacks only flag deferred cleanup. */
+                if(i+1!=packet_len){fault=true;break;}
+                uint32_t epoch=usb_epoch;
+                size_t frame_len=used;
+                used=expected=0;
+                __enable_irq();
+                size_t result=dispatch_frame(request,frame_len,reply,sizeof reply);
+                __disable_irq();
+                if(epoch!=usb_epoch || stage_reset_pending || !active)goto done;
+                reply_len=result;
+#else
                 reply_len=dispatch_frame(request,used,reply,sizeof reply);
+#endif
                 used=expected=0;
                 /* Stop-and-wait: host must wait for reply before next frame. */
                 if(reply_len && i+1!=packet_len){fault=true;break;}
@@ -134,6 +180,9 @@ void scylla_cdc_service(void){
         if(USBD_CDC_SetRxBuffer(dev,rx_packet)==USBD_OK && USBD_CDC_ReceivePacket(dev)==USBD_OK)paused=false;
     }
 done:
+ #ifdef SCYLLA_SD_STAGING
+    if(fault && staging.phase!=SCYLLA_IDLE)stage_reset_pending=true;
+ #endif
     if(fault && uart_started){scylla_uart2_close();uart_started=false;}
     __set_PRIMASK(mask);
 }
