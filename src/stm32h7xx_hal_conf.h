@@ -1,0 +1,18 @@
+#ifndef STM32H7XX_HAL_CONF_H
+#define STM32H7XX_HAL_CONF_H
+#define HAL_MODULE_ENABLED
+#define HAL_FLASH_MODULE_ENABLED
+#define HSE_VALUE 25000000U
+#define HSI_VALUE 64000000U
+#define CSI_VALUE 4000000U
+#define LSI_VALUE 32000U
+#define LSE_VALUE 32768U
+#define EXTERNAL_CLOCK_VALUE 12288000U
+#define VDD_VALUE 3300U
+#define TICK_INT_PRIORITY 15U
+#define USE_RTOS 0U
+#define USE_SD_TRANSCEIVER 0U
+#define USE_SPI_CRC 0U
+#include "stm32h7xx_hal_flash.h"
+#define assert_param(expr) ((void)0U)
+#endif
