@@ -35,6 +35,8 @@ jobs:
           git clone --depth 1 https://github.com/STMicroelectronics/STM32CubeH7.git vendor/STM32CubeH7
           git -C vendor/STM32CubeH7 submodule update --init --depth 1 Drivers/CMSIS/Device/ST/STM32H7xx Drivers/STM32H7xx_HAL_Driver
           git clone --depth 1 https://github.com/STMicroelectronics/stm32-mw-usb-device.git vendor/USB_Device
+          git clone --depth 1 https://github.com/STMicroelectronics/stm32-mw-fatfs.git vendor/FatFs
+          git -C vendor/FatFs rev-parse HEAD
           git -C vendor/STM32CubeH7 rev-parse HEAD
           git -C vendor/USB_Device rev-parse HEAD
       - name: Compile memory contract (not firmware)
