@@ -1,6 +1,10 @@
 #ifndef STM32H7XX_HAL_CONF_H
 #define STM32H7XX_HAL_CONF_H
 #define HAL_MODULE_ENABLED
+#define HAL_CORTEX_MODULE_ENABLED
+#define HAL_RCC_MODULE_ENABLED
+#define HAL_GPIO_MODULE_ENABLED
+#define HAL_PWR_MODULE_ENABLED
 #define HAL_FLASH_MODULE_ENABLED
 #define HAL_PCD_MODULE_ENABLED
 #define USE_HAL_PCD_REGISTER_CALLBACKS 0U
@@ -15,6 +19,10 @@
 #define USE_RTOS 0U
 #define USE_SD_TRANSCEIVER 0U
 #define USE_SPI_CRC 0U
+#include "stm32h7xx_hal_rcc.h"
+#include "stm32h7xx_hal_gpio.h"
+#include "stm32h7xx_hal_cortex.h"
+#include "stm32h7xx_hal_pwr.h"
 #include "stm32h7xx_hal_flash.h"
 #include "stm32h7xx_hal_pcd.h"
 #include "stm32h7xx_hal_pcd_ex.h"
