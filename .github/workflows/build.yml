@@ -22,6 +22,8 @@ jobs:
           ./build/test_image_manifest
           cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_manager.c src/manifest_record.c tests/test_manifest_record.c -o build/test_manifest_record
           ./build/test_manifest_record
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_manager.c src/image_manifest.c src/manifest_record.c src/update_manager.c tests/test_update_manager.c -o build/test_update_manager
+          ./build/test_update_manager
       - name: Install ARM GCC
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
       - name: Fetch dependencies
