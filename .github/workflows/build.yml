@@ -14,6 +14,8 @@ jobs:
           mkdir -p build
           cc -std=c11 -Wall -Wextra -Werror -Isrc src/boot_manager.c src/memory_contract.c tests/test_boot_manager.c -o build/test_boot_manager
           ./build/test_boot_manager
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/esp_bridge.c tests/test_esp_bridge.c -o build/test_esp_bridge
+          ./build/test_esp_bridge
       - name: Install ARM GCC
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
       - name: Fetch dependencies
@@ -28,7 +30,8 @@ jobs:
           mkdir -p build
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/memory_contract.c -o build/memory_contract.o
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/boot_manager.c -o build/boot_manager.o
-          arm-none-eabi-size build/memory_contract.o build/boot_manager.o
+          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/esp_bridge.c -o build/esp_bridge.o
+          arm-none-eabi-size build/memory_contract.o build/boot_manager.o build/esp_bridge.o
       - name: Compile isolated board I/O against official CMSIS
         run: |
           CUBE=vendor/STM32CubeH7
