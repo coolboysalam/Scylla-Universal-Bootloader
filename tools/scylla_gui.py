@@ -7,6 +7,7 @@ import queue
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from scylla_package import package, MAX_IMAGE
+from scylla_serial import ports
 from scylla_release import REPO, fetch, inspect_release, checked_download
 
 class Updater:
@@ -31,6 +32,7 @@ class Updater:
         self.check=ttk.Button(row,text="Check GitHub",command=self.check_release);self.check.pack(side="left")
         self.download=ttk.Button(frame,text="Download verified SD package",command=self.download_release,state="disabled");self.download.pack(fill="x",pady=4)
         self.local=ttk.Button(frame,text="Create SD package from local BIN",command=self.local_package);self.local.pack(fill="x",pady=4)
+        self.scan=ttk.Button(frame,text="List COM ports (no connection)",command=self.scan_ports);self.scan.pack(fill="x",pady=4)
         self.progress=ttk.Progressbar(frame,mode="indeterminate");self.progress.pack(fill="x",pady=8)
         self.status=tk.StringVar(value="Ready")
         ttk.Label(frame,textvariable=self.status).pack(anchor="w")
@@ -48,7 +50,7 @@ class Updater:
     def start(self,label,work):
         if self.busy:return
         self.busy=True
-        for widget in (self.entry,self.check,self.download,self.local):widget.configure(state="disabled")
+        for widget in (self.entry,self.check,self.download,self.local,self.scan):widget.configure(state="disabled")
         self.progress.start(12);self.status.set(label)
         def run():
             try:self.results.put((True,work()))
@@ -60,7 +62,7 @@ class Updater:
         except queue.Empty:pass
         else:
             self.busy=False;self.progress.stop()
-            for widget in (self.entry,self.check,self.local):widget.configure(state="normal")
+            for widget in (self.entry,self.check,self.local,self.scan):widget.configure(state="normal")
             if ok:
                 kind,value=result
                 if kind=="release":
@@ -71,6 +73,9 @@ class Updater:
             else:self.append("ERROR: "+result);self.status.set("Failed")
             if self.candidate and self.checked_version==self.current.get().strip():self.download.configure(state="normal")
         self.root.after(100,self.poll)
+
+    def scan_ports(self):
+        self.start("Enumerating COM ports...",lambda:("ports",ports()))
 
     def check_release(self):
         current=self.current.get().strip()
