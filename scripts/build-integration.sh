@@ -17,7 +17,7 @@ for source in "${sources[@]}"; do
     arm-none-eabi-gcc "${flags[@]}" -c "$source" -o "$obj"
     objects+=("$obj")
 done
-arm-none-eabi-gcc "${flags[@]}" -nostartfiles --specs=nano.specs --specs=nosys.specs -T linker/scylla_boot.ld -Wl,--build-id=none,--gc-sections,-Map=build/usb-integration-NOT-FOR-FLASH.map -Wl,-u,scylla_recovery_start,-u,scylla_recovery_poll,-u,scylla_sd_update_candidate,-u,scylla_sd_open,-u,scylla_sd_read,-u,scylla_sd_count,-u,scylla_stream_update,-u,scylla_dispatch,-u,scylla_update_image,-u,scylla_record_encode,-u,scylla_record_decode,-u,scylla_try_launch,-u,scylla_image_verify,-u,scylla_usb_integration_probe,-u,scylla_cdc_service,-u,scylla_flash_erase_app_sector,-u,scylla_flash_program_word,-u,SysTick_Handler,-u,OTG_HS_IRQHandler "${objects[@]}" -o build/usb-integration-NOT-FOR-FLASH.elf
+arm-none-eabi-gcc "${flags[@]}" -nostartfiles --specs=nano.specs --specs=nosys.specs -T linker/scylla_boot.ld -Wl,--build-id=none,--gc-sections,-Map=build/usb-integration-NOT-FOR-FLASH.map -Wl,-u,scylla_recovery_start,-u,scylla_recovery_poll,-u,scylla_sd_update_candidate,-u,scylla_sd_open,-u,scylla_sd_read,-u,scylla_sd_count,-u,scylla_stream_update,-u,scylla_dispatch,-u,scylla_update_image,-u,scylla_record_encode,-u,scylla_record_decode,-u,scylla_try_launch,-u,scylla_image_verify,-u,scylla_usb_integration_probe,-u,scylla_cdc_poll,-u,scylla_cdc_service,-u,scylla_flash_erase_app_sector,-u,scylla_flash_program_word,-u,SysTick_Handler,-u,OTG_HS_IRQHandler "${objects[@]}" -o build/usb-integration-NOT-FOR-FLASH.elf
 arm-none-eabi-size build/usb-integration-NOT-FOR-FLASH.elf
 arm-none-eabi-nm -u build/usb-integration-NOT-FOR-FLASH.elf
 arm-none-eabi-readelf -h -l build/usb-integration-NOT-FOR-FLASH.elf
