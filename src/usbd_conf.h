@@ -16,6 +16,9 @@ void *scylla_usb_alloc(size_t n);
 void scylla_usb_free(void *p);
 #define USBD_malloc scylla_usb_alloc
 #define USBD_free scylla_usb_free
+#ifndef UNUSED
+#define UNUSED(x) ((void)(x))
+#endif
 #define USBD_memset memset
 #define USBD_memcpy memcpy
 #endif
