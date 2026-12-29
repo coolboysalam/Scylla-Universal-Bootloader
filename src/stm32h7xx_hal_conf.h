@@ -2,6 +2,8 @@
 #define STM32H7XX_HAL_CONF_H
 #define HAL_MODULE_ENABLED
 #define HAL_FLASH_MODULE_ENABLED
+#define HAL_PCD_MODULE_ENABLED
+#define USE_HAL_PCD_REGISTER_CALLBACKS 0U
 #define HSE_VALUE 25000000U
 #define HSI_VALUE 64000000U
 #define CSI_VALUE 4000000U
@@ -14,5 +16,7 @@
 #define USE_SD_TRANSCEIVER 0U
 #define USE_SPI_CRC 0U
 #include "stm32h7xx_hal_flash.h"
+#include "stm32h7xx_hal_pcd.h"
+#include "stm32h7xx_hal_pcd_ex.h"
 #define assert_param(expr) ((void)0U)
 #endif
