@@ -2,6 +2,7 @@
 #include "manifest_record.h"
 #include "usb_cdc_adapter.h"
 extern bool scylla_usb_board_prepare(void);
+extern bool scylla_clock_prepare_sd(void);
 extern bool scylla_usb_device_start(void);
 extern bool scylla_try_launch(const scylla_image_manifest *,bool,bool);
 
@@ -26,6 +27,9 @@ bool scylla_recovery_start(const scylla_recovery_policy *p,const uint8_t record[
     SystemCoreClockUpdate();
     if(HAL_Init()!=HAL_OK)return false;
     __enable_irq();
+    #ifdef SCYLLA_SD_STAGING
+    if(!scylla_clock_prepare_sd())return false;
+    #endif
     if(!scylla_usb_board_prepare() || !scylla_usb_device_start())return false;
     NVIC_EnableIRQ(OTG_HS_IRQn);
     return true;
