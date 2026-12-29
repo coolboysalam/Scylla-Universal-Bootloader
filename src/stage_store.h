@@ -21,5 +21,7 @@ typedef struct {
 bool scylla_stage_start(scylla_stage_store *,const scylla_stage_media *,const scylla_image_manifest *);
 bool scylla_stage_append(scylla_stage_store *,uint32_t,const uint8_t *,size_t);
 bool scylla_stage_seal(scylla_stage_store *);
+/* Explicit authorization from board recovery policy; never inferred from USB. */
+bool scylla_stage_install(scylla_stage_store *,const scylla_update_ops *,bool authorized);
 void scylla_stage_cancel(scylla_stage_store *);
 #endif
