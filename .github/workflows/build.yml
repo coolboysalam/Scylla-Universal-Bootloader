@@ -33,6 +33,10 @@ jobs:
         run: |
           CUBE=vendor/STM32CubeH7
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -c src/board_io.c -o build/board_io.o
+      - name: Compile isolated HAL flash adapter
+        run: |
+          CUBE=vendor/STM32CubeH7
+          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -Isrc -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"$CUBE/Drivers/STM32H7xx_HAL_Driver/Inc" -c src/flash_update.c -o build/flash_update.o
       - name: Link startup prototype (not flashable release)
         run: |
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -Os -ffreestanding -fno-unwind-tables -fno-asynchronous-unwind-tables -nostdlib -Wl,--build-id=none,-Map=build/startup-prototype.map -T linker/scylla_boot.ld src/startup.S src/boot_entry.c -o build/startup-prototype.elf
