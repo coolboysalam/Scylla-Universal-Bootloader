@@ -43,6 +43,11 @@ jobs:
         run: |
           CUBE=vendor/STM32CubeH7
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -Isrc -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"$CUBE/Drivers/STM32H7xx_HAL_Driver/Inc" -c src/flash_update.c -o build/flash_update.o
+      - name: Compile CDC adapter against ST USB middleware
+        run: |
+          CUBE=vendor/STM32CubeH7
+          USB=vendor/USB_Device
+          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -Isrc -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"$USB/Core/Inc" -I"$USB/Class/CDC/Inc" -c src/usb_cdc_adapter.c -o build/usb_cdc_adapter.o
       - name: Link startup prototype (not flashable release)
         run: |
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -Os -ffreestanding -fno-unwind-tables -fno-asynchronous-unwind-tables -nostdlib -Wl,--build-id=none,-Map=build/startup-prototype.map -T linker/scylla_boot.ld src/startup.S src/boot_entry.c -o build/startup-prototype.elf
