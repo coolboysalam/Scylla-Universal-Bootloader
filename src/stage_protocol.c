@@ -28,3 +28,9 @@ enum scylla_reply scylla_stage_command(scylla_stage_protocol *s,const scylla_sta
     default:return SCYLLA_BAD_COMMAND;
     }
 }
+
+enum scylla_reply scylla_stage_commit(scylla_stage_protocol *s,const scylla_update_ops *ops,bool authorized){
+    if(!s || !authorized || !ops || s->phase!=SCYLLA_VERIFIED)return SCYLLA_BAD_STATE;
+    if(!scylla_stage_install(&s->store,ops,true))return fail(s);
+    s->phase=SCYLLA_COMMITTED;return SCYLLA_ACK;
+}
