@@ -28,8 +28,8 @@ bool scylla_uart2_init(uint32_t baud, uint32_t timeout) {
     RCC->APB1LENR |= RCC_APB1LENR_USART2EN;
     (void)RCC->APB1LENR;
     USART2->CR1 = 0;
-    RCC->D2CCIP2R = (RCC->D2CCIP2R & ~RCC_D2CCIP2R_USART234578SEL_Msk) |
-                     (3u << RCC_D2CCIP2R_USART234578SEL_Pos);
+    RCC->D2CCIP2R = (RCC->D2CCIP2R & ~RCC_D2CCIP2R_USART28SEL_Msk) |
+                     (3u << RCC_D2CCIP2R_USART28SEL_Pos);
     GPIOA->AFR[0] = (GPIOA->AFR[0] & ~((15u<<8)|(15u<<12))) |
                      (7u<<8)|(7u<<12);
     GPIOA->OTYPER &= ~((1u<<2)|(1u<<3));
