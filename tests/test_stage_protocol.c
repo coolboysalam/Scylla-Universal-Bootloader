@@ -3,6 +3,20 @@
 #include <string.h>
 static uint8_t bytes[12];
 static bool created,discarded;
+static uint8_t flash[SCYLLA_APP_END-SCYLLA_APP_BASE];
+static unsigned erases;
+static bool erase(uint32_t a){
+    assert(a>=SCYLLA_APP_BASE && a<=SCYLLA_APP_END-0x20000u && !(a&0x1ffffu));
+    memset(flash+a-SCYLLA_APP_BASE,0xff,0x20000u);erases++;return true;
+}
+static bool program(uint32_t a,const uint8_t p[32]){
+    assert(a>=SCYLLA_APP_BASE && a<=SCYLLA_APP_END-32u && !(a&31u));
+    memcpy(flash+a-SCYLLA_APP_BASE,p,32);return true;
+}
+static const uint8_t *view(uint32_t a,size_t n){
+    if(a<SCYLLA_APP_BASE || a>=SCYLLA_APP_END || n>SCYLLA_APP_END-a)return 0;
+    return flash+a-SCYLLA_APP_BASE;
+}
 static bool create(void *c,uint32_t n){(void)c;created=n==12;return created;}
 static bool write_at(void *c,uint32_t o,const uint8_t *p,size_t n){(void)c;memcpy(bytes+o,p,n);return true;}
 static bool sync_media(void *c){(void)c;return true;}
@@ -22,6 +36,11 @@ int main(void){
     assert(scylla_stage_command(&s,&m,SCYLLA_VERIFY,0,0)==SCYLLA_ACK);
     assert(s.phase==SCYLLA_VERIFIED && s.store.verified);
     assert(scylla_stage_command(&s,&m,SCYLLA_COMMIT,0,0)==SCYLLA_BAD_COMMAND);
+    scylla_update_ops ops={erase,program,view};
+    assert(scylla_stage_commit(&s,&ops,false)==SCYLLA_BAD_STATE && erases==0);
+    assert(scylla_stage_commit(&s,&ops,true)==SCYLLA_ACK && erases==6);
+    assert(s.phase==SCYLLA_COMMITTED && !memcmp(flash,image,12));
+    assert(scylla_stage_commit(&s,&ops,true)==SCYLLA_BAD_STATE && erases==6);
     assert(scylla_stage_command(&s,&m,SCYLLA_ABORT,0,0)==SCYLLA_ACK && discarded);
     assert(s.phase==SCYLLA_IDLE && !s.store.active);
     return 0;
