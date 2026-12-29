@@ -10,4 +10,6 @@ bool scylla_uart2_write(uint8_t byte, uint32_t timeout);
 bool scylla_uart2_read(uint8_t *byte, uint32_t timeout);
 void scylla_esp_boot_release(void);
 void scylla_esp_boot_low(void);
+bool scylla_uart2_error(void);
+void scylla_uart2_close(void);
 #endif
