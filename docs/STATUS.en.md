@@ -44,3 +44,6 @@ Author/project: Omid Taheri / Voron Cascade community project.
 
 ## USB transfer dry-run update
 Builds 156 and 159 passed; Windows updater build [16](https://github.com/coolboysalam/Scylla-Universal-Bootloader/actions/runs/52638435157) passed. Added transfer_check.c and connected framed BEGIN/WRITE/STATUS/VERIFY/ABORT to CDC. CRC is incremental; bytes are discarded, not staged. COMMIT always rejected. New maximum-image, duplicate-chunk and corruption regression tests added; latest CI not yet verified. No flash write or board test. Persistent staging and destructive update integration remain incomplete.
+
+## Production integration: staged commit
+Build 187 passed for SD-backed USB staging. The USB COMMIT dispatcher now supports an explicit board-supplied authorization callback and flash operations table, defaulting to rejection if absent. Added simulated six-sector install, unauthorized rejection and duplicate-commit tests. The production board policy does not yet register hardware flash operations; latest tests not yet verified. ECC recovery, physical interlock, active startup, ESP ROM entry and hardware validation remain open. No v1.0.0 release.
