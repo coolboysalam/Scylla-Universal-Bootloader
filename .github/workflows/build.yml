@@ -29,6 +29,10 @@ jobs:
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/memory_contract.c -o build/memory_contract.o
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -c src/boot_manager.c -o build/boot_manager.o
           arm-none-eabi-size build/memory_contract.o build/boot_manager.o
+      - name: Compile isolated board I/O against official CMSIS
+        run: |
+          CUBE=vendor/STM32CubeH7
+          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -c src/board_io.c -o build/board_io.o
       - name: Link startup prototype (not flashable release)
         run: |
           arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -Os -ffreestanding -fno-unwind-tables -fno-asynchronous-unwind-tables -nostdlib -Wl,--build-id=none,-Map=build/startup-prototype.map -T linker/scylla_boot.ld src/startup.S src/boot_entry.c -o build/startup-prototype.elf
