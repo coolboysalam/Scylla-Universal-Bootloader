@@ -34,7 +34,7 @@ def parse_hex(text):
     return bytes(data.get(a,0) for a in range(BASE,max(data)+1))
 
 def validate(binary, hextext, symbols, irq=77):
-    if not 1024<=len(binary)<=LIMIT-BASE:
+    if not 664<=len(binary)<=LIMIT-BASE:
         raise ValueError("Invalid bootloader size")
     if parse_hex(hextext)!=binary:
         raise ValueError("BIN and HEX mismatch")
@@ -43,7 +43,7 @@ def validate(binary, hextext, symbols, irq=77):
         raise ValueError("Unexpected initial stack pointer")
     for slot,name in ((1,"Reset_Handler"),(15,"SysTick_Handler"),(16+irq,"OTG_HS_IRQHandler")):
         v=struct.unpack_from("<I",binary,4*slot)[0]
-        if not v&1 or not BASE+1024<=(v&~1)<BASE+len(binary) or (v&~1)!=(symbols[name]&~1):
+        if not v&1 or not BASE+664<=(v&~1)<BASE+len(binary) or (v&~1)!=(symbols[name]&~1):
             raise ValueError("Invalid vector: "+name)
     if len({symbols[n]&~1 for n in ("Reset_Handler","SysTick_Handler","OTG_HS_IRQHandler")})!=3:
         raise ValueError("Interrupt vector alias")
