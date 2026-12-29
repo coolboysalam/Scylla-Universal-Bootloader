@@ -8,6 +8,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from scylla_package import package, MAX_IMAGE
 from scylla_serial import ports
+from scylla_probe import probe
+from tkinter import simpledialog
 from scylla_release import REPO, fetch, inspect_release, checked_download
 
 class Updater:
@@ -23,7 +25,7 @@ class Updater:
         frame.pack(fill="both",expand=True)
         ttk.Label(frame,text="Scylla Universal Updater",font=("Segoe UI",20,"bold")).pack(anchor="w")
         ttk.Label(frame,text="Voron Cascade | BTT Scylla V1.0 | STM32H723").pack(anchor="w")
-        ttk.Label(frame,text="Offline SD package only. No hardware flashing.").pack(anchor="w",pady=8)
+        ttk.Label(frame,text="SD package and read-only USB diagnostics. No hardware flashing.").pack(anchor="w",pady=8)
         row=ttk.Frame(frame);row.pack(fill="x",pady=8)
         ttk.Label(row,text="Installed release version (manual):").pack(side="left")
         self.current=tk.StringVar()
@@ -33,11 +35,12 @@ class Updater:
         self.download=ttk.Button(frame,text="Download verified SD package",command=self.download_release,state="disabled");self.download.pack(fill="x",pady=4)
         self.local=ttk.Button(frame,text="Create SD package from local BIN",command=self.local_package);self.local.pack(fill="x",pady=4)
         self.scan=ttk.Button(frame,text="List COM ports (no connection)",command=self.scan_ports);self.scan.pack(fill="x",pady=4)
+        self.probe_button=ttk.Button(frame,text="Probe Scylla USB INFO (read-only)",command=self.probe_port);self.probe_button.pack(fill="x",pady=4)
         self.progress=ttk.Progressbar(frame,mode="indeterminate");self.progress.pack(fill="x",pady=8)
         self.status=tk.StringVar(value="Ready")
         ttk.Label(frame,textvariable=self.status).pack(anchor="w")
         self.log=tk.Text(frame,wrap="word",height=14,state="disabled");self.log.pack(fill="both",expand=True,pady=8)
-        ttk.Label(frame,text="USB / ESP32 / backup / self-update: not yet enabled").pack(anchor="w")
+        ttk.Label(frame,text="USB flashing / ESP32 bridge / self-update: not yet enabled").pack(anchor="w")
         root.after(100,self.poll)
 
     def invalidate(self,*args):
@@ -50,7 +53,7 @@ class Updater:
     def start(self,label,work):
         if self.busy:return
         self.busy=True
-        for widget in (self.entry,self.check,self.download,self.local,self.scan):widget.configure(state="disabled")
+        for widget in (self.entry,self.check,self.download,self.local,self.scan,self.probe_button):widget.configure(state="disabled")
         self.progress.start(12);self.status.set(label)
         def run():
             try:self.results.put((True,work()))
@@ -76,6 +79,17 @@ class Updater:
 
     def scan_ports(self):
         self.start("Enumerating COM ports...",lambda:("ports",ports()))
+
+    def probe_port(self):
+        port=simpledialog.askstring("Scylla INFO","Exact COM port (isolated bench only):",parent=self.root)
+        if not port:return
+        ids=simpledialog.askstring("USB identity","Authorized VID:PID in hex (e.g. format 1234:5678):",parent=self.root)
+        if not ids:return
+        try:
+            vid,pid=(int(x,16) for x in ids.split(":"))
+        except ValueError:
+            messagebox.showerror("USB identity","Enter VID:PID as two hexadecimal numbers.");return
+        self.start("Reading INFO...",lambda:("info",probe(port.strip(),vid,pid)))
 
     def check_release(self):
         current=self.current.get().strip()
