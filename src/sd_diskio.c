@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "diskio.h"
 #include "sd_block.h"
 DSTATUS disk_status(BYTE d){return d || !scylla_sd_count()?STA_NOINIT:STA_PROTECT;}
