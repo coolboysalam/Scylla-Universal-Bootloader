@@ -19,12 +19,25 @@ static volatile bool stage_reset_pending;
 static USBD_HandleTypeDef *dev;
 static scylla_bridge_mode link;
 static scylla_transfer_check check;
+#ifdef SCYLLA_SD_STAGING
+static const scylla_update_ops *install_ops;
+static bool (*install_authorize)(void);
+bool scylla_cdc_configure_install(const scylla_update_ops *ops,bool (*authorize)(void)){
+    if(dev || !ops || !authorize || !ops->erase || !ops->program || !ops->view)return false;
+    install_ops=ops;install_authorize=authorize;return true;
+}
+#endif
 static size_t dispatch_frame(const uint8_t *f,size_t n,uint8_t *out,size_t cap){
     uint8_t cmd;uint16_t seq;const uint8_t *p;size_t len;
     if(!scylla_wire_decode(f,n,&cmd,&seq,&p,&len))return 0;
     if(cmd>=SCYLLA_STATUS && cmd<=SCYLLA_ABORT){
 #ifdef SCYLLA_SD_STAGING
-        uint8_t status=(uint8_t)scylla_stage_command(&staging,scylla_sd_stage_media(),(enum scylla_command)cmd,p,len);
+        uint8_t status;
+        if(cmd==SCYLLA_COMMIT){
+            if(len)status=SCYLLA_BAD_LENGTH;
+            else if(staging.phase!=SCYLLA_VERIFIED || !install_ops || !install_authorize)status=SCYLLA_BAD_STATE;
+            else status=(uint8_t)scylla_stage_commit(&staging,install_ops,install_authorize());
+        }else status=(uint8_t)scylla_stage_command(&staging,scylla_sd_stage_media(),(enum scylla_command)cmd,p,len);
         uint8_t response[6]={status,(uint8_t)staging.phase,0,0,0,0};
         for(unsigned i=0;i<4;i++)response[i+2]=(uint8_t)(staging.store.received>>(i*8));
 #else
