@@ -1,5 +1,6 @@
 #ifndef SCYLLA_USBD_CONF_H
 #define SCYLLA_USBD_CONF_H
+#include "stm32h7xx.h"
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
