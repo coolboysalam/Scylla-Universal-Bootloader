@@ -66,3 +66,11 @@ void scylla_esp_boot_low(void) {
     GPIOE->OTYPER |= 1u<<9;
     GPIOE->MODER = (GPIOE->MODER & ~(3u<<18)) | (1u<<18);
 }
+
+/* Report UART line/overrun faults rather than silently accepting corrupt data. */
+bool scylla_uart2_error(void){return (USART2->ISR & (USART_ISR_ORE|USART_ISR_FE|USART_ISR_NE|USART_ISR_PE))!=0;}
+void scylla_uart2_close(void){
+    USART2->CR1=0;
+    GPIOA->MODER=(GPIOA->MODER & ~((3u<<4)|(3u<<6)));
+    GPIOA->PUPDR &= ~((3u<<4)|(3u<<6));
+}
