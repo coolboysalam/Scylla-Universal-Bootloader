@@ -31,3 +31,15 @@ void scylla_stage_cancel(scylla_stage_store *s){
     if(s->active)s->media->discard(s->media->context);
     *s=(scylla_stage_store){0};
 }
+
+bool scylla_stage_install(scylla_stage_store *s,const scylla_update_ops *ops,bool authorized){
+    if(!authorized || !s || !s->active || s->failed || !s->verified || !ops)return false;
+    scylla_image_reader r={s,s->received,read_at};
+    /* stream_update revalidates the full file before any erase. */
+    if(!s->media->sync(s->media->context) || !scylla_stream_update(ops,&r,&s->manifest)){
+        s->failed=true;return false;
+    }
+    /* Prevent a second installation from the same authorization. */
+    s->verified=false;
+    return true;
+}
