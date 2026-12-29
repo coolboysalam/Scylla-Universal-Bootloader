@@ -41,3 +41,6 @@ Schematic review: see [scylla-v1-schematic-review.md](scylla-v1-schematic-review
 No physical access, backup, flash installation, or production release was performed in this development session. No option bytes were changed.
 
 Author/project: Omid Taheri / Voron Cascade community project.
+
+## USB transfer dry-run update
+Builds 156 and 159 passed; Windows updater build [16](https://github.com/coolboysalam/Scylla-Universal-Bootloader/actions/runs/52638435157) passed. Added transfer_check.c and connected framed BEGIN/WRITE/STATUS/VERIFY/ABORT to CDC. CRC is incremental; bytes are discarded, not staged. COMMIT always rejected. New maximum-image, duplicate-chunk and corruption regression tests added; latest CI not yet verified. No flash write or board test. Persistent staging and destructive update integration remain incomplete.
