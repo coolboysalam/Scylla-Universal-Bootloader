@@ -49,13 +49,13 @@ jobs:
         run: |
           CUBE=vendor/STM32CubeH7
           USB=vendor/USB_Device
-          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -Isrc -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"$USB/Core/Inc" -I"$USB/Class/CDC/Inc" -c src/usb_cdc_adapter.c -o build/usb_cdc_adapter.o
+          arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -Isrc -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"$CUBE/Drivers/STM32H7xx_HAL_Driver/Inc" -I"$USB/Core/Inc" -I"$USB/Class/CDC/Inc" -c src/usb_cdc_adapter.c -o build/usb_cdc_adapter.o
       - name: Compile USB enumeration prototype (dummy IDs, compile only)
         run: |
           CUBE=vendor/STM32CubeH7
           USB=vendor/USB_Device
           for source in usb_descriptors usb_device_start; do
-            arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -DSCYLLA_USB_VID=0 -DSCYLLA_USB_PID=0 -Isrc -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"$USB/Core/Inc" -I"$USB/Class/CDC/Inc" -c "src/$source.c" -o "build/$source.o"
+            arm-none-eabi-gcc -mcpu=cortex-m7 -mthumb -std=c11 -Wall -Wextra -Werror -ffreestanding -DSTM32H723xx -DSCYLLA_USB_VID=0 -DSCYLLA_USB_PID=0 -Isrc -I"$CUBE/Drivers/CMSIS/Include" -I"$CUBE/Drivers/CMSIS/Device/ST/STM32H7xx/Include" -I"$CUBE/Drivers/STM32H7xx_HAL_Driver/Inc" -I"$USB/Core/Inc" -I"$USB/Class/CDC/Inc" -c "src/$source.c" -o "build/$source.o"
           done
       - name: Compile USB physical layer and board setup
         run: |
