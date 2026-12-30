@@ -49,6 +49,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_validate_bench.py -v
           python3 -m unittest discover -s tests -p test_inspect_backup.py -v
           python3 -m unittest discover -s tests -p test_scylla_probe.py -v
+          python3 -m unittest discover -s tests -p test_scylla_transfer.py -v
       - name: Install ARM GCC
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
       - name: Fetch dependencies
