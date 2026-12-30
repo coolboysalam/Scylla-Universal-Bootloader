@@ -9,6 +9,7 @@ from tkinter import ttk, filedialog, messagebox
 from scylla_package import package, MAX_IMAGE
 from scylla_serial import ports
 from scylla_probe import probe
+from scylla_transfer import run as validate_transfer
 from tkinter import simpledialog
 from scylla_release import REPO, fetch, inspect_release, checked_download
 
@@ -36,6 +37,7 @@ class Updater:
         self.local=ttk.Button(frame,text="Create SD package from local BIN",command=self.local_package);self.local.pack(fill="x",pady=4)
         self.scan=ttk.Button(frame,text="List COM ports (no connection)",command=self.scan_ports);self.scan.pack(fill="x",pady=4)
         self.probe_button=ttk.Button(frame,text="Probe Scylla USB INFO (read-only)",command=self.probe_port);self.probe_button.pack(fill="x",pady=4)
+        self.transfer_button=ttk.Button(frame,text="Validate USB firmware transfer (no install)",command=self.transfer_file);self.transfer_button.pack(fill="x",pady=4)
         self.progress=ttk.Progressbar(frame,mode="indeterminate");self.progress.pack(fill="x",pady=8)
         self.status=tk.StringVar(value="Ready")
         ttk.Label(frame,textvariable=self.status).pack(anchor="w")
@@ -53,7 +55,7 @@ class Updater:
     def start(self,label,work):
         if self.busy:return
         self.busy=True
-        for widget in (self.entry,self.check,self.download,self.local,self.scan,self.probe_button):widget.configure(state="disabled")
+        for widget in (self.entry,self.check,self.download,self.local,self.scan,self.probe_button,self.transfer_button):widget.configure(state="disabled")
         self.progress.start(12);self.status.set(label)
         def run():
             try:self.results.put((True,work()))
@@ -79,6 +81,19 @@ class Updater:
 
     def scan_ports(self):
         self.start("Enumerating COM ports...",lambda:("ports",ports()))
+
+    def transfer_file(self):
+        source=filedialog.askopenfilename(filetypes=[("Firmware binary","*.bin")])
+        if not source:return
+        if not messagebox.askyesno("Recovery validation","Confirm motor/VFD power is physically disconnected, a dedicated recovery SD card is installed, and this BIN is for the exact board profile. No Flash installation will occur."):return
+        port=simpledialog.askstring("Scylla","Exact COM port:",parent=self.root)
+        if not port:return
+        ids=simpledialog.askstring("USB identity","Authorized VID:PID in hex:",parent=self.root)
+        if not ids:return
+        try:vid,pid=(int(x,16) for x in ids.split(":"))
+        except ValueError:
+            messagebox.showerror("USB identity","Enter VID:PID.");return
+        self.start("Validating USB transfer...",lambda:("transfer",validate_transfer(port.strip(),vid,pid,source)))
 
     def probe_port(self):
         port=simpledialog.askstring("Scylla INFO","Exact COM port (isolated bench only):",parent=self.root)
